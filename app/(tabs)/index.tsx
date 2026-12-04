@@ -73,29 +73,34 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
-        <Pressable
-          style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
-          onPress={() => router.push("/notifications")}
-          hitSlop={10}
-        >
-          <IconSymbol size={20} name="bell.fill" color={Colors.navyAccent} />
-          {unread > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{unread > 9 ? "9+" : unread}</Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
-
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: FLOATING_TAB_BAR_PAD + Math.max(insets.bottom, 14) },
+          {
+            paddingTop: insets.top + 12,
+            paddingBottom: FLOATING_TAB_BAR_PAD + Math.max(insets.bottom, 14),
+          },
         ]}
       >
-        <Text style={styles.eyebrow}>{greetingFor(new Date()).toUpperCase()}</Text>
-        <Text style={styles.title}>{firstName || "Bienvenue"}</Text>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <Text style={styles.eyebrow}>{greetingFor(new Date()).toUpperCase()}</Text>
+            <Text style={styles.title}>{firstName || "Bienvenue"}</Text>
+          </View>
+
+          <Pressable
+            style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
+            onPress={() => router.push("/notifications")}
+            hitSlop={10}
+          >
+            <IconSymbol size={20} name="bell.fill" color={Colors.navyAccent} />
+            {unread > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{unread > 9 ? "9+" : unread}</Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
 
         <View style={styles.statRow}>
           <StatCard
@@ -179,11 +184,13 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.72 },
 
-  topBar: {
+  header: {
     flexDirection: "row",
-    paddingHorizontal: 24,
-    paddingBottom: 4,
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
   },
+  headerText: { flex: 1 },
   bell: {
     width: 40,
     height: 40,
