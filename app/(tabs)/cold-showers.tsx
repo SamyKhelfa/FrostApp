@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -28,8 +28,22 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, {
+  Circle,
+  G,
+  Line,
+  Polyline,
+  Text as SvgText,
+} from "react-native-svg";
 
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import {
+  buildGrid,
+  shiftDayKey,
+  weeklyFeeling,
+  type GridDay,
+  type WeekPoint,
+} from "@/core/utils/showerHistory";
 import type { IColdShowerEntry } from "@/core/interfaces";
 import { Colors } from "@/constants/colors";
 import {
@@ -87,6 +101,194 @@ function todayKey() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+const MONTH_SHORT = [
+  "Jan", "Fév", "Mar", "Avr", "Mai", "Juin",
+  "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc",
+];
+
+const GRID_WEEKS = 26;
+const CHART_WEEKS = 12;
+const CELL = 13;
+const CELL_GAP = 3;
+
+const WEEKDAY_LABELS = ["L", "", "M", "", "V", "", "D"];
+
+function AssiduityGrid({ grid }: { grid: GridDay[][] }) {
+  const scroller = useRef<ScrollView>(null);
+
+  const months = useMemo(() => {
+    const seen = new Set<string>();
+
+    return grid.map((week) => {
+      const month = week[0].key.slice(0, 7);
+      if (seen.has(month)) return "";
+      seen.add(month);
+      return MONTH_SHORT[Number(month.slice(5, 7)) - 1];
+    });
+  }, [grid]);
+
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.panelTitle}>Assiduité</Text>
+      <Text style={styles.panelHint}>Les six derniers mois.</Text>
+
+      <View style={styles.gridRow}>
+        <View style={styles.gridGutter}>
+          <View style={styles.gridMonthSlot} />
+          {WEEKDAY_LABELS.map((label, row) => (
+            <Text key={row} style={styles.gridWeekday}>
+              {label}
+            </Text>
+          ))}
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.gridScroll}
+          ref={scroller}
+          onContentSizeChange={() =>
+            scroller.current?.scrollToEnd({ animated: false })
+          }
+        >
+          <View>
+            <View style={styles.gridRow}>
+              {months.map((label, index) => (
+                <View key={index} style={styles.gridMonthSlot}>
+                  {label !== "" && (
+                    <Text numberOfLines={1} style={styles.gridMonth}>
+                      {label}
+                    </Text>
+                  )}
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.gridRow}>
+              {grid.map((week) => (
+                <View key={week[0].key} style={styles.gridColumn}>
+                  {week.map((day) => (
+                    <View
+                      key={day.key}
+                      style={[
+                        styles.cell,
+                        day.done && styles.cellDone,
+                        day.isFuture && styles.cellFuture,
+                        day.isToday && styles.cellToday,
+                      ]}
+                    />
+                  ))}
+                </View>
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    </View>
+  );
+}
+
+function FeelingChart({ points }: { points: WeekPoint[] }) {
+  const width = 300;
+  const height = 120;
+  const padLeft = 22;
+  const padBottom = 18;
+
+  const logged = points.filter((point) => point.averageFeeling !== null);
+
+  const x = (index: number) =>
+    padLeft + (index * (width - padLeft)) / Math.max(points.length - 1, 1);
+
+  const y = (value: number) =>
+    height - padBottom - ((value - 1) / 4) * (height - padBottom - 8);
+
+  const path = points
+    .map((point, index) =>
+      point.averageFeeling === null
+        ? null
+        : `${x(index).toFixed(1)},${y(point.averageFeeling).toFixed(1)}`,
+    )
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.panelTitle}>Ressenti</Text>
+      <Text style={styles.panelHint}>
+        Moyenne par semaine sur les douze dernières, de 1 à 5.
+      </Text>
+
+      {logged.length < 2 ? (
+        <Text style={styles.panelEmpty}>
+          Enregistre au moins deux semaines de douches pour voir ta courbe.
+        </Text>
+      ) : (
+        <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+          {[1, 3, 5].map((value) => (
+            <G key={value}>
+              <Line
+                x1={padLeft}
+                y1={y(value)}
+                x2={width}
+                y2={y(value)}
+                stroke={Colors.borderLight}
+                strokeWidth={1}
+              />
+              <SvgText
+                x={0}
+                y={y(value) + 4}
+                fontSize={10}
+                fill={Colors.mutedSoft}
+              >
+                {value}
+              </SvgText>
+            </G>
+          ))}
+
+          <Polyline
+            points={path}
+            fill="none"
+            stroke={Colors.navyAccent}
+            strokeWidth={2}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+
+          {points.map((point, index) =>
+            point.averageFeeling === null ? null : (
+              <Circle
+                key={point.weekStart}
+                cx={x(index)}
+                cy={y(point.averageFeeling)}
+                r={3}
+                fill={Colors.navyAccent}
+              />
+            ),
+          )}
+
+          <SvgText
+            x={padLeft}
+            y={height - 4}
+            fontSize={9}
+            fill={Colors.mutedSoft}
+          >
+            il y a 12 sem.
+          </SvgText>
+          <SvgText
+            x={width}
+            y={height - 4}
+            fontSize={9}
+            fill={Colors.mutedSoft}
+            textAnchor="end"
+          >
+            cette semaine
+          </SvgText>
+        </Svg>
+      )}
+    </View>
+  );
+}
+
 function StatBlock({ value, label }: { value: number; label: string }) {
   return (
     <View style={styles.statBlock}>
@@ -112,6 +314,28 @@ export default function ColdShowers() {
     from,
     to,
   });
+
+  const historyRange = useMemo(() => {
+    const today = todayKey();
+    return { from: shiftDayKey(today, -7 * GRID_WEEKS), to: today };
+  }, []);
+
+  const { data: history } = useGetColdShowersQuery(historyRange);
+
+  const grid = useMemo(
+    () =>
+      buildGrid(
+        (history ?? []).map((entry) => entry.date.slice(0, 10)),
+        todayKey(),
+        GRID_WEEKS,
+      ),
+    [history],
+  );
+
+  const feelingPoints = useMemo(
+    () => weeklyFeeling(history ?? [], todayKey(), CHART_WEEKS),
+    [history],
+  );
 
   const [logColdShower, { isLoading: isSaving }] = useLogColdShowerMutation();
   const [removeColdShower, { isLoading: isRemoving }] =
@@ -282,6 +506,10 @@ export default function ColdShowers() {
         <Text style={styles.hint}>
           Touche un jour pour enregistrer ta douche et ton ressenti.
         </Text>
+
+        <AssiduityGrid grid={grid} />
+
+        <FeelingChart points={feelingPoints} />
       </ScrollView>
 
       <Modal
@@ -440,6 +668,70 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 14,
   },
+
+  panel: {
+    backgroundColor: Colors.surface,
+    borderRadius: 18,
+    padding: 16,
+    marginTop: 18,
+    gap: 4,
+  },
+  panelTitle: {
+    color: Colors.navyAccent,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  panelHint: {
+    color: Colors.mutedSoft,
+    fontSize: 12,
+    marginBottom: 10,
+  },
+  panelEmpty: {
+    color: Colors.mutedSoft,
+    fontSize: 13,
+    fontStyle: "italic",
+    paddingVertical: 18,
+    textAlign: "center",
+  },
+
+  gridScroll: { paddingRight: 4 },
+  gridRow: { flexDirection: "row" },
+  gridGutter: { width: 16, marginRight: 2 },
+  gridColumn: { marginRight: CELL_GAP },
+  gridMonthSlot: {
+    width: CELL + CELL_GAP,
+    height: 12,
+    marginBottom: 3,
+    overflow: "visible",
+  },
+  gridMonth: {
+    position: "absolute",
+    left: 0,
+    width: 34,
+    color: Colors.mutedSoft,
+    fontSize: 9,
+  },
+  gridWeekday: {
+    height: CELL + CELL_GAP,
+    color: Colors.mutedSoft,
+    fontSize: 8,
+    lineHeight: CELL,
+  },
+  cell: {
+    width: CELL,
+    height: CELL,
+    borderRadius: 3,
+    marginBottom: CELL_GAP,
+    backgroundColor: Colors.iceLight,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+  },
+  cellDone: {
+    backgroundColor: Colors.navyAccent,
+    borderColor: Colors.navyAccent,
+  },
+  cellFuture: { opacity: 0.35 },
+  cellToday: { borderColor: Colors.danger, borderWidth: 1.5 },
 
   modalRoot: { flex: 1, justifyContent: "flex-end" },
   backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
