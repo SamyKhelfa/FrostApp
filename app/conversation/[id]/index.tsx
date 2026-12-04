@@ -13,9 +13,8 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ScreenHeader } from "@/components/ui/ScreenHeader";
-
 import { Colors } from "@/constants/colors";
+import { initialsOf } from "@/core/utils/initials";
 import {
   buildAuthorColors,
   fallbackAuthorColor,
@@ -123,23 +122,58 @@ export default function ConversationThread() {
   const ordered = [...(messages ?? [])].reverse();
   const bottomPad = Math.max(insets.bottom, 14);
 
+  const conversationName = details?.name ?? title ?? "Discussion";
+
+  const memberNames = (details?.members ?? [])
+    .map((member) => member.user?.name)
+    .filter(Boolean)
+    .join(", ");
+
+  const openSettings = () =>
+    router.push({
+      pathname: "/conversation/[id]/settings",
+      params: { id: conversationId },
+    });
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={0}
     >
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <ScreenHeader eyebrow="COMMUNAUTÉ" title={title ?? "Discussion"} />
+      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
+        <Pressable
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+          onPress={() => router.back()}
+          hitSlop={10}
+        >
+          <Text style={styles.backArrow}>‹</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
+          onPress={openSettings}
+          hitSlop={6}
+        >
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initialsOf(conversationName)}</Text>
+          </View>
+
+          <View style={styles.identityText}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {conversationName}
+            </Text>
+            {memberNames && (
+              <Text style={styles.headerSubtitle} numberOfLines={1}>
+                {memberNames}
+              </Text>
+            )}
+          </View>
+        </Pressable>
 
         <Pressable
           style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
-          onPress={() =>
-            router.push({
-              pathname: "/conversation/[id]/settings",
-              params: { id: conversationId },
-            })
-          }
+          onPress={openSettings}
           hitSlop={10}
         >
           <Text style={styles.settingsIcon}>⋯</Text>
@@ -219,9 +253,6 @@ const styles = StyleSheet.create({
   },
 
   settings: {
-    position: "absolute",
-    right: 24,
-    bottom: 18,
     width: 38,
     height: 38,
     borderRadius: 19,
@@ -254,30 +285,61 @@ const styles = StyleSheet.create({
     color: Colors.navyAccent,
     fontSize: 22,
     fontWeight: "700",
-    marginTop: -8,
+    lineHeight: 22,
   },
   pressed: { opacity: 0.7 },
   header: {
-    paddingHorizontal: 24,
-    paddingBottom: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderLight,
-    backgroundColor: Colors.appBg,
+    backgroundColor: Colors.surface,
   },
-  eyebrow: {
-    color: Colors.muted,
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 4,
+  back: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  title: {
+  backArrow: {
     color: Colors.navyAccent,
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: "300",
-    fontStyle: "italic",
-    marginTop: 4,
+    marginTop: -4,
   },
-
+  identity: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  avatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: Colors.ice,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: {
+    color: Colors.navyAccent,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  identityText: { flex: 1 },
+  headerTitle: {
+    color: Colors.navyAccent,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  headerSubtitle: {
+    color: Colors.mutedSoft,
+    fontSize: 12,
+    marginTop: 1,
+  },
   list: { paddingHorizontal: 16, paddingTop: 12 },
 
   bubbleRow: { flexDirection: "row", marginBottom: 8 },

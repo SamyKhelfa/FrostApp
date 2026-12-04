@@ -17,19 +17,10 @@ import {
   useJoinCommunityMutation,
 } from "@/core/api";
 import type { ICommunitySummary } from "@/core/interfaces";
+import { initialsOf } from "@/core/utils/initials";
 
 const FLOATING_TAB_BAR_PAD = 96;
 const POLL_INTERVAL = 15000;
-
-function initialsOf(name: string | null) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 function formatWhen(iso: string | undefined) {
   if (!iso) return "";
