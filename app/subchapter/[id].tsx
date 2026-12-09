@@ -11,9 +11,8 @@ import {
   View,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { WebView } from "react-native-webview";
-
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { Colors } from "@/constants/colors";
 import {
   useCompleteModuleMutation,
@@ -22,7 +21,7 @@ import {
   useGetSubchapterByIdQuery,
   useUncompleteModuleMutation,
 } from "@/core/api";
-import { embedHtml, toVideoEmbed } from "@/core/utils/video";
+import { toVideoEmbed } from "@/core/utils/video";
 
 export default function SubchapterDetail() {
   const { id, lessonId } = useLocalSearchParams<{
@@ -142,18 +141,7 @@ export default function SubchapterDetail() {
 
         {embed && (
           <View style={styles.playerFrame}>
-            <WebView
-              source={{ html: embedHtml(embed), baseUrl: embed.origin }}
-              style={styles.player}
-              allowsFullscreenVideo
-              allowsInlineMediaPlayback
-              startInLoadingState
-              renderLoading={() => (
-                <View style={styles.playerLoading}>
-                  <ActivityIndicator color={Colors.snow} />
-                </View>
-              )}
-            />
+            <VideoPlayer embed={embed} />
           </View>
         )}
 
@@ -319,20 +307,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: Colors.navyDeep,
     marginTop: -8,
-  },
-  player: {
-    flex: 1,
-    backgroundColor: Colors.navyDeep,
-  },
-  playerLoading: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.navyDeep,
   },
 
   unreadableVideo: {
