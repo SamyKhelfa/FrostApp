@@ -98,7 +98,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await SecureStore.setItemAsync(TOKEN_KEY, authToken);
             setToken(authToken);
             setUser(userResponse);
-            router.replace("/(tabs)");
+
+            // Un nouveau compte passe par la presentation avant les onglets.
+            router.replace("/onboarding");
         },
         [router, registerMutation]
     );
