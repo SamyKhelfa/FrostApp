@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import * as storage from "@/core/storage";
 import Constants from "expo-constants";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
@@ -73,8 +73,8 @@ const baseQueryWithReauth =
                 !isAuthLogin &&
                 (result?.error?.status === 401 || accountDisabled)
             ) {
-                await SecureStore.deleteItemAsync("auth-token");
-                await SecureStore.deleteItemAsync("user");
+                await storage.deleteItem("auth-token");
+                await storage.deleteItem("user");
 
                 const reason: SessionExpiredReason = accountDisabled
                     ? "disabled"
@@ -103,7 +103,7 @@ export const emptySplitApi = createApi({
         baseUrl: apiUrl,
         prepareHeaders: async (headers: Headers) => {
             try {
-                const authToken = await SecureStore.getItemAsync("auth-token");
+                const authToken = await storage.getItem("auth-token");
 
                 if (authToken) {
                     headers.set("Authorization", `Bearer ${authToken}`);

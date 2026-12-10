@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import * as storage from "@/core/storage";
 import { useRouter } from "expo-router";
 import { Alert } from "react-native";
 import {
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const {data: meData, isLoading: isMeLoading} = useMeQuery(undefined, {skip: !token});
 
     useEffect(() => {
-        SecureStore.getItemAsync(TOKEN_KEY).then((storedToken) => {
+        storage.getItem(TOKEN_KEY).then((storedToken) => {
             if (storedToken) {
                 setToken(storedToken);
             }
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 password,
             }).unwrap();
 
-            await SecureStore.setItemAsync(TOKEN_KEY, authToken);
+            await storage.setItem(TOKEN_KEY, authToken);
             setToken(authToken);
             setUser(userResponse);
             router.replace("/(tabs)");
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 password,
             }).unwrap();
 
-            await SecureStore.setItemAsync(TOKEN_KEY, authToken);
+            await storage.setItem(TOKEN_KEY, authToken);
             setToken(authToken);
             setUser(userResponse);
 
@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
     const logout = useCallback(async () => {
-        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        await storage.deleteItem(TOKEN_KEY);
         setToken(null);
         setUser(null);
         router.replace("/login");
