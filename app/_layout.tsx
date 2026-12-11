@@ -16,6 +16,8 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Provider } from "react-redux";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { store } from "@/core/redux";
+import { TourProvider } from "@/core/tour/TourContext";
+import { TourOverlay } from "@/components/tour/TourOverlay";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -67,6 +69,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Provider store={store}>
       <AuthProvider>
+        <TourProvider>
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
@@ -89,8 +92,10 @@ export default function RootLayout() {
             <Stack.Screen name="notifications" />
           </Stack>
           <AuthGate />
+          <TourOverlay />
           <StatusBar style="auto" />
         </ThemeProvider>
+        </TourProvider>
       </AuthProvider>
       </Provider>
     </GestureHandlerRootView>

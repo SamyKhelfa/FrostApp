@@ -52,6 +52,7 @@ import {
   useLogColdShowerMutation,
   useRemoveColdShowerMutation,
 } from "@/core/api";
+import { TourTarget } from "@/components/tour/TourTarget";
 
 LocaleConfig.locales.fr = {
   monthNames: [
@@ -507,7 +508,9 @@ export default function ColdShowers() {
           Touche un jour pour enregistrer ta douche et ton ressenti.
         </Text>
 
+        <TourTarget id="assiduity-grid">
         <AssiduityGrid grid={grid} />
+        </TourTarget>
 
         <FeelingChart points={feelingPoints} />
       </ScrollView>

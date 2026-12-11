@@ -19,6 +19,7 @@ import {
   useGetMyProgressQuery,
   useGetNotificationsQuery,
 } from "@/core/api";
+import { TourTarget } from "@/components/tour/TourTarget";
 
 const FLOATING_TAB_BAR_PAD = 96;
 
@@ -113,6 +114,7 @@ export default function HomeScreen() {
           />
         </View>
 
+        <TourTarget id="shower-card">
         <Pressable
           style={({ pressed }) => [styles.streak, pressed && styles.pressed]}
           onPress={() => router.push("/(tabs)/cold-showers")}
@@ -134,6 +136,7 @@ export default function HomeScreen() {
             {coldShowers?.loggedToday ? "❄️" : "🚿"}
           </Text>
         </Pressable>
+        </TourTarget>
 
         <Text style={styles.sectionTitle}>Continuer</Text>
 

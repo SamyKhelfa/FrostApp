@@ -10,6 +10,8 @@ import { Colors } from "@/constants/colors";
 import { useAuth } from "@/core/context/AuthContext";
 import * as ImagePicker from "expo-image-picker"
 import {useUploadAvatarMutation} from "@/core/api";
+import { TourTarget } from "@/components/tour/TourTarget";
+import { useTour } from "@/core/tour/TourContext";
 
 const FLOATING_TAB_BAR_CONTENT_PAD = 96;
 
@@ -19,6 +21,7 @@ export default function Profile() {
     const bottomPad = FLOATING_TAB_BAR_CONTENT_PAD + Math.max(insets.bottom, 14);
 
     const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
+    const { start: startTour } = useTour();
 
     const handleEditAvatar = () => {
         Alert.alert(
@@ -88,11 +91,19 @@ export default function Profile() {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
+            <TourTarget id="profile-avatar">
             <ProfileAvatar
                 uri={user?.avatar ?? null}
                 name={user?.name}
                 onEdit={handleEditAvatar}
             />
+            </TourTarget>
+            <ProfileRow
+                icon={<Text style={styles.emojiIcon}>🧭</Text>}
+                label="Revoir la visite guidée"
+                onPress={startTour}
+            />
+
             <ProfileRow
                 icon={<ProfileIcon width={24} height={24} fill={Colors.navy}/> }
                 label="Modifier le profil"

@@ -17,6 +17,7 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/colors";
 import { useAuth } from "@/core/context/AuthContext";
 import { markOnboardingSeen } from "@/core/onboarding/seen";
+import { useTour } from "@/core/tour/TourContext";
 
 // Depose une photo de Maxime ici et decommente la ligne pour l afficher.
 // const MAXIME = require("@/assets/images/maxime.png");
@@ -60,6 +61,7 @@ export default function Onboarding() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { start: startTour } = useTour();
 
   const scroller = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
@@ -67,14 +69,20 @@ export default function Onboarding() {
 
   const isLast = index === SLIDES.length - 1;
 
-  const finish = async () => {
+  const finish = async (withTour: boolean) => {
     await markOnboardingSeen();
+
+    if (withTour) {
+      startTour();
+      return;
+    }
+
     router.replace("/(tabs)");
   };
 
   const next = () => {
     if (isLast) {
-      finish();
+      finish(true);
       return;
     }
 
@@ -115,7 +123,7 @@ export default function Onboarding() {
         </View>
 
         {!isLast && (
-          <Pressable onPress={finish} hitSlop={10}>
+          <Pressable onPress={() => finish(false)} hitSlop={10}>
             <Text style={styles.skip}>Passer</Text>
           </Pressable>
         )}
@@ -157,7 +165,7 @@ export default function Onboarding() {
         onPress={next}
       >
         <Text style={styles.ctaText}>
-          {isLast ? "JE COMMENCE" : "SUIVANT"}
+          {isLast ? "MONTRE-MOI" : "SUIVANT"}
         </Text>
       </Pressable>
     </View>

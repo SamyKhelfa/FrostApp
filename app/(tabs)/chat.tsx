@@ -18,6 +18,7 @@ import {
 } from "@/core/api";
 import type { ICommunitySummary } from "@/core/interfaces";
 import { initialsOf } from "@/core/utils/initials";
+import { TourTarget } from "@/components/tour/TourTarget";
 
 const FLOATING_TAB_BAR_PAD = 96;
 const POLL_INTERVAL = 15000;
@@ -192,6 +193,7 @@ export default function CommunitiesScreen() {
         </Pressable>
       </View>
 
+      <TourTarget id="community-list" style={{ flex: 1 }}>
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id.toString()}
@@ -222,6 +224,7 @@ export default function CommunitiesScreen() {
           </Text>
         }
       />
+      </TourTarget>
     </View>
   );
 }

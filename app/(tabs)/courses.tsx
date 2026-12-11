@@ -12,6 +12,7 @@ import { Screen } from "@/components/screen/Screen";
 import { Colors } from "@/constants/colors";
 import { useGetLessonQuery } from "@/core/api";
 import type { ILesson } from "@/core/interfaces";
+import { TourTarget } from "@/components/tour/TourTarget";
 
 /** Carte de cours : mène au détail (chapitres + modules). */
 function LessonItem({ lesson }: { lesson: ILesson }) {
@@ -62,6 +63,7 @@ export default function CoursesScreen() {
 
   return (
     <Screen style={styles.screen}>
+      <TourTarget id="course-list" style={{ flex: 1 }}>
       <FlatList
         data={data?.data ?? []}
         keyExtractor={(item) => item.id.toString()}
@@ -72,6 +74,7 @@ export default function CoursesScreen() {
           <Text style={styles.stateText}>Aucun cours disponible.</Text>
         }
       />
+      </TourTarget>
     </Screen>
   );
 }
