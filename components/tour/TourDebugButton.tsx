@@ -2,16 +2,18 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/colors";
+import { useAuth } from "@/core/context/AuthContext";
 import { useTour } from "@/core/tour/TourContext";
 
 // Bouton de test, visible seulement en developpement.
 // A supprimer avec sa ligne dans app/_layout.tsx quand la visite est validee.
 
 export function TourDebugButton() {
+    const { isAuthenticated } = useAuth();
     const { isRunning, start } = useTour();
     const insets = useSafeAreaInsets();
 
-    if (!__DEV__ || isRunning) return null;
+    if (!__DEV__ || !isAuthenticated || isRunning) return null;
 
     return (
         <Pressable
