@@ -20,7 +20,7 @@ export function TourDebugButton() {
             onPress={start}
             style={({ pressed }) => [
                 styles.button,
-                { top: insets.top + 8 },
+                { bottom: Math.max(insets.bottom, 14) + 90 },
                 pressed && styles.pressed,
             ]}
         >

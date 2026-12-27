@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -44,6 +44,10 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuth();
+  const scroller = useRef<ScrollView>(null);
+
+  const reveal = (y: number) =>
+    scroller.current?.scrollTo({ y: Math.max(y - 120, 0), animated: false });
 
   const { data: progress, isLoading: isLoadingProgress } =
     useGetMyProgressQuery();
@@ -75,6 +79,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <ScrollView
+        ref={scroller}
         contentContainerStyle={[
           styles.content,
           {
@@ -89,6 +94,7 @@ export default function HomeScreen() {
             <Text style={styles.title}>{firstName || "Bienvenue"}</Text>
           </View>
 
+          <TourTarget id="home-bell" onReveal={() => reveal(0)}>
           <Pressable
             style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
             onPress={() => router.push("/notifications")}
@@ -101,6 +107,7 @@ export default function HomeScreen() {
               </View>
             )}
           </Pressable>
+          </TourTarget>
         </View>
 
         <View style={styles.statRow}>
@@ -114,7 +121,7 @@ export default function HomeScreen() {
           />
         </View>
 
-        <TourTarget id="shower-card">
+        <TourTarget id="shower-card" onReveal={reveal} style={styles.streakSlot}>
         <Pressable
           style={({ pressed }) => [styles.streak, pressed && styles.pressed]}
           onPress={() => router.push("/(tabs)/cold-showers")}
@@ -254,11 +261,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
+  streakSlot: { marginTop: 12 },
   streak: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginTop: 12,
     padding: 20,
     borderRadius: 16,
     backgroundColor: Colors.navyAccent,

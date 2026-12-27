@@ -1,39 +1,119 @@
 export type TourStep = {
     route: string;
-    target: string;
+    screen: string;
+
+    // Sans cible, Maxime se place au centre et salue.
+    target?: string;
     title: string;
     body: string;
+    cta?: string;
 };
+
+const HOME = "/(tabs)";
+const COURSES = "/(tabs)/courses";
+const SHOWERS = "/(tabs)/cold-showers";
+const CHAT = "/(tabs)/chat";
+const PROFILE = "/(tabs)/profile";
+
+// {prenom} est remplace par le prenom de l utilisateur.
 
 export const TOUR_STEPS: TourStep[] = [
     {
-        route: "/(tabs)",
+        route: HOME,
+        screen: "BIENVENUE",
+        title: "Salut {prenom}, moi c'est Maxime !",
+        body: "Le froid fait peur à tout le monde au début. Viens, je te montre comment l'app va t'aider à l'apprivoiser.",
+        cta: "ON Y VA",
+    },
+    {
+        route: HOME,
+        screen: "ACCUEIL",
         target: "shower-card",
-        title: "Ta douche du jour",
-        body: "Finis ta douche à l'eau froide, puis appuie ici pour valider. Un geste par jour, c'est tout ce que je te demande.",
+        title: "Ta série de jours froids",
+        body: "Chaque douche froide la fait grandir. Cette carte t'emmène directement valider celle du jour.",
     },
     {
-        route: "/(tabs)/courses",
-        target: "course-list",
-        title: "Les cours",
-        body: "Ce qui se passe dans ton corps, comment respirer, quand s'abstenir. Des modules courts, dans l'ordre ou en piochant.",
+        route: HOME,
+        screen: "ACCUEIL",
+        target: "home-bell",
+        title: "La cloche",
+        body: "Tes notifications t'attendent ici. Une pastille rouge apparaît dès qu'il y a du nouveau.",
     },
     {
-        route: "/(tabs)/cold-showers",
+        route: HOME,
+        screen: "À TOI",
+        target: "tab-courses",
+        title: "Envie de comprendre le froid ?",
+        body: "Appuie sur le livre, je t'emmène voir les cours.",
+    },
+    {
+        route: COURSES,
+        screen: "COURS",
+        target: "course-card",
+        title: "Apprends avant de plonger",
+        body: "Ouvre un cours pour découvrir ses chapitres et ses modules. Avance à ton rythme, une vidéo à la fois.",
+    },
+    {
+        route: COURSES,
+        screen: "À TOI",
+        target: "tab-cold-showers",
+        title: "Prêt à passer sous l'eau ?",
+        body: "Appuie sur le flocon. C'est là que tout se joue.",
+    },
+    {
+        route: SHOWERS,
+        screen: "DOUCHES",
+        target: "shower-log",
+        title: "Valide ta douche ici",
+        body: "Tu as tenu sous l'eau froide ? Enregistre ta journée et note ton ressenti. Quelques secondes suffisent.",
+    },
+    {
+        route: SHOWERS,
+        screen: "DOUCHES",
         target: "assiduity-grid",
-        title: "Ta progression",
-        body: "Chaque case est un jour. Tu verras ta régularité se dessiner, et ton ressenti remonter semaine après semaine.",
+        title: "Regarde le chemin parcouru",
+        body: "Une case pour chaque jour. Remplis la grille et vois ta régularité prendre forme.",
     },
     {
-        route: "/(tabs)/chat",
-        target: "community-list",
-        title: "Les communautés",
-        body: "Rejoins un groupe, raconte tes jours difficiles, lis ceux des autres. Personne ne tient seul très longtemps.",
+        route: SHOWERS,
+        screen: "À TOI",
+        target: "tab-chat",
+        title: "Seul, c'est dur. Ensemble, c'est mieux.",
+        body: "Appuie sur les bulles pour rencontrer les autres Givrés.",
     },
     {
-        route: "/(tabs)/profile",
+        route: CHAT,
+        screen: "MESSAGES",
+        target: "community-card",
+        title: "Trouve ta bande",
+        body: "Rejoins une communauté, puis ouvre-la pour discuter. Raconte tes victoires et tes matins difficiles.",
+    },
+    {
+        route: CHAT,
+        screen: "MESSAGES",
+        target: "community-new",
+        title: "Ou crée la tienne",
+        body: "Le bouton + ouvre une nouvelle communauté. Embarque tes amis, ta famille ou tes collègues.",
+    },
+    {
+        route: CHAT,
+        screen: "À TOI",
+        target: "tab-profile",
+        title: "Il ne manque plus que toi",
+        body: "Appuie ici pour voir ton profil.",
+    },
+    {
+        route: PROFILE,
+        screen: "PROFIL",
         target: "profile-avatar",
-        title: "Ton profil",
-        body: "Ta photo, ton mot de passe, ton abonnement. Et c'est tout — on se revoit sous l'eau froide.",
+        title: "Montre-nous ta tête de Givré",
+        body: "Ajoute ta photo ici. Tes infos et ton abonnement sont juste en dessous, et tu peux y relancer cette visite.",
+    },
+    {
+        route: HOME,
+        screen: "C'EST PARTI",
+        title: "À toi de jouer, {prenom} !",
+        body: "Tu connais le chemin. Il ne reste plus qu'à tourner le robinet du bon côté. On se retrouve sous l'eau froide !",
+        cta: "JE ME LANCE",
     },
 ];

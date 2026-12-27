@@ -1,6 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
-    Image,
     Pressable,
     StyleSheet,
     Text,
@@ -9,22 +8,52 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 
+import { ARM_REACH, Maxime, MAXIME_BOX, SHOULDER } from "@/components/tour/Maxime";
+import { TourArrow } from "@/components/tour/TourArrow";
 import { Colors } from "@/constants/colors";
-import { useTour } from "@/core/tour/TourContext";
+import { useAuth } from "@/core/context/AuthContext";
+import { useTour, type TargetRect } from "@/core/tour/TourContext";
 
-// Depose une photo de Maxime ici et remplace null par le require.
-const MAXIME: number | null = null;
+const DIM = "rgba(10, 26, 43, 0.78)";
+const HOLE_PADDING = 6;
+const HOLE_RADIUS = 20;
+const MARGIN = 16;
+const BUBBLE_MAX_WIDTH = 420;
+const MAXIME_HEIGHT = 150;
+const MAXIME_MIN_HEIGHT = 96;
+const MAXIME_WELCOME_HEIGHT = 230;
+const ARROW_ROOM = 34;
 
-const HOLE_PADDING = 8;
-const BUBBLE_GAP = 14;
-const BUBBLE_HEIGHT = 230;
+// Delai avant de se passer d une cible absente, par exemple une liste vide.
+const TARGET_TIMEOUT = 2000;
+
+const clamp = (value: number, min: number, max: number) =>
+    Math.max(min, Math.min(value, Math.max(min, max)));
+
+function roundedRect({ x, y, width, height }: TargetRect) {
+    const r = Math.min(HOLE_RADIUS, width / 2, height / 2);
+    const corner = (dx: number, dy: number) => `a${r} ${r} 0 0 1 ${dx} ${dy}`;
+
+    return [
+        `M${x + r} ${y}`,
+        `h${width - 2 * r}${corner(r, r)}`,
+        `v${height - 2 * r}${corner(-r, r)}`,
+        `h${2 * r - width}${corner(-r, -r)}`,
+        `v${2 * r - height}${corner(r, -r)}Z`,
+    ].join(" ");
+}
 
 export function TourOverlay() {
-    const { isRunning, step, index, total, rect, next, stop } = useTour();
+    const { isRunning, step, index, total, rect, next, previous, stop } = useTour();
+    const { user } = useAuth();
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+
+    const [bubbleHeight, setBubbleHeight] = useState(220);
+    const [timedOutStep, setTimedOutStep] = useState(-1);
 
     const route = step?.route;
 
@@ -34,117 +63,175 @@ export function TourOverlay() {
         router.replace(route as never);
     }, [route, router]);
 
+    useEffect(() => {
+        if (!isRunning) return;
+
+        const timer = setTimeout(() => setTimedOutStep(index), TARGET_TIMEOUT);
+        return () => clearTimeout(timer);
+    }, [isRunning, index]);
+
     if (!isRunning || !step) return null;
 
-    const maxHoleHeight = screenHeight * 0.34;
+    if (step.target && !rect && timedOutStep !== index) {
+        return (
+            <View style={styles.root}>
+                <View style={[styles.dim, styles.fill]} />
+            </View>
+        );
+    }
 
-    const hole = rect
-        ? {
-              x: Math.max(rect.x - HOLE_PADDING, 0),
-              y: Math.max(rect.y - HOLE_PADDING, 0),
-              width: rect.width + HOLE_PADDING * 2,
-              height: Math.min(rect.height + HOLE_PADDING * 2, maxHoleHeight),
-          }
-        : null;
-
-    const below = hole ? hole.y + hole.height / 2 < screenHeight / 2 : true;
-
-    const bubbleTop = hole
-        ? below
-            ? hole.y + hole.height + BUBBLE_GAP
-            : Math.max(hole.y - BUBBLE_GAP - BUBBLE_HEIGHT, insets.top + 8)
-        : screenHeight / 2 - BUBBLE_HEIGHT / 2;
+    const firstName = user?.name?.split(" ")[0] ?? "";
+    const title = step.title.replace(/,? ?\{prenom\}/, (match) =>
+        firstName ? match.replace("{prenom}", firstName) : ""
+    );
 
     const isLast = index === total - 1;
+    const bubbleWidth = Math.min(screenWidth - MARGIN * 2, BUBBLE_MAX_WIDTH);
+    const top = insets.top + 8;
+    const bottom = screenHeight - Math.max(insets.bottom, 8) - 8;
+
+    const bubble = (position: { top: number; left: number }) => (
+        <View
+            style={[styles.bubble, position, { width: bubbleWidth }]}
+            onLayout={(event) => setBubbleHeight(event.nativeEvent.layout.height)}
+        >
+            <View style={styles.bubbleTop}>
+                <Text style={styles.eyebrow}>{step.screen}</Text>
+                {!isLast && (
+                    <Pressable onPress={stop} hitSlop={12} accessibilityRole="button">
+                        <Text style={styles.link}>Passer</Text>
+                    </Pressable>
+                )}
+            </View>
+
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.body}>{step.body}</Text>
+
+            <View style={styles.progress}>
+                <View
+                    style={[styles.progressFill, { width: `${((index + 1) / total) * 100}%` }]}
+                />
+            </View>
+
+            <View style={styles.actions}>
+                {index > 0 ? (
+                    <Pressable onPress={previous} hitSlop={12} accessibilityRole="button">
+                        <Text style={styles.link}>Retour</Text>
+                    </Pressable>
+                ) : (
+                    <View />
+                )}
+
+                <Pressable
+                    onPress={isLast ? stop : next}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+                >
+                    <Text style={styles.ctaText}>{step.cta ?? "SUIVANT"}</Text>
+                </Pressable>
+            </View>
+        </View>
+    );
+
+    if (!rect) {
+        const height = Math.min(MAXIME_WELCOME_HEIGHT, bottom - top - bubbleHeight);
+        const width = (height / MAXIME_BOX.height) * MAXIME_BOX.width;
+        const start = Math.max((screenHeight - height - bubbleHeight) / 2, top);
+
+        return (
+            <View style={styles.root}>
+                <View style={[styles.dim, styles.fill]} />
+                <View style={[styles.maxime, { top: start, left: (screenWidth - width) / 2 }]}>
+                    <Maxime height={height} angle={-55} waving />
+                </View>
+                {bubble({ top: start + height, left: (screenWidth - bubbleWidth) / 2 })}
+            </View>
+        );
+    }
+
+    const holeX = Math.max(rect.x - HOLE_PADDING, 0);
+    const holeY = Math.max(rect.y - HOLE_PADDING, 0);
+    const hole = {
+        x: holeX,
+        y: holeY,
+        width: Math.min(rect.width + HOLE_PADDING * 2, screenWidth - holeX),
+        height: Math.min(rect.height + HOLE_PADDING * 2, screenHeight * 0.34),
+    };
+    const holeBottom = hole.y + hole.height;
+    const targetX = hole.x + hole.width / 2;
+
+    // Maxime se tient toujours entre la cible et la bulle.
+    const targetAbove = hole.y + hole.height / 2 < screenHeight / 2;
+    const room = targetAbove ? bottom - holeBottom : hole.y - top;
+    const height = clamp(room - bubbleHeight - ARROW_ROOM, MAXIME_MIN_HEIGHT, MAXIME_HEIGHT);
+    const scale = height / MAXIME_BOX.height;
+    const width = MAXIME_BOX.width * scale;
+    const stage = height + ARROW_ROOM;
+
+    const bubbleLeft = clamp(
+        targetX - bubbleWidth / 2,
+        MARGIN,
+        screenWidth - bubbleWidth - MARGIN
+    );
+    const bubbleTop = targetAbove
+        ? Math.min(holeBottom + stage, bottom - bubbleHeight)
+        : Math.max(hole.y - stage - bubbleHeight, top);
+
+    const flipped = targetX < bubbleLeft + bubbleWidth / 2 - 1;
+    const maximeLeft = clamp(
+        flipped ? targetX + 150 - width : targetX - 150,
+        bubbleLeft,
+        bubbleLeft + bubbleWidth - width
+    );
+    const maximeTop = targetAbove ? bubbleTop - height + 4 : hole.y - height - 8;
+
+    const mirror = flipped ? -1 : 1;
+    const shoulder = {
+        x: maximeLeft + (flipped ? MAXIME_BOX.width - SHOULDER.x : SHOULDER.x) * scale,
+        y: maximeTop + SHOULDER.y * scale,
+    };
+    const tip = { x: targetX, y: targetAbove ? holeBottom + 8 : hole.y - 8 };
+    const aim = Math.atan2(tip.y - shoulder.y, Math.max((tip.x - shoulder.x) * mirror, 1));
+    const armAngle = clamp(aim, -1.1, 0.9);
+    const reach = ARM_REACH * scale + 8;
+    const hand = {
+        x: shoulder.x + Math.cos(armAngle) * reach * mirror,
+        y: shoulder.y + Math.sin(armAngle) * reach,
+    };
 
     return (
         <View style={styles.root} pointerEvents="box-none">
-            {hole ? (
-                <>
-                    <View
-                        style={[styles.dim, { top: 0, left: 0, right: 0, height: hole.y }]}
-                    />
-                    <View
-                        style={[
-                            styles.dim,
-                            {
-                                top: hole.y + hole.height,
-                                left: 0,
-                                right: 0,
-                                height: Math.max(screenHeight - hole.y - hole.height, 0),
-                            },
-                        ]}
-                    />
-                    <View
-                        style={[
-                            styles.dim,
-                            { top: hole.y, left: 0, width: hole.x, height: hole.height },
-                        ]}
-                    />
-                    <View
-                        style={[
-                            styles.dim,
-                            {
-                                top: hole.y,
-                                left: hole.x + hole.width,
-                                width: Math.max(screenWidth - hole.x - hole.width, 0),
-                                height: hole.height,
-                            },
-                        ]}
-                    />
-                    <View
-                        pointerEvents="none"
-                        style={[
-                            styles.ring,
-                            {
-                                top: hole.y,
-                                left: hole.x,
-                                width: hole.width,
-                                height: hole.height,
-                            },
-                        ]}
-                    />
-                </>
-            ) : (
-                <View style={[styles.dim, styles.fill]} />
-            )}
+            <Svg style={styles.fill} width={screenWidth} height={screenHeight} pointerEvents="none">
+                <Path
+                    d={`M0 0 H${screenWidth} V${screenHeight} H0 Z ${roundedRect(hole)}`}
+                    fill={DIM}
+                    fillRule="evenodd"
+                />
+            </Svg>
 
-            <View style={[styles.bubble, { top: bubbleTop }]}>
-                <View style={styles.host}>
-                    <View style={styles.avatar}>
-                        {MAXIME ? (
-                            <Image source={MAXIME} style={styles.avatarImage} />
-                        ) : (
-                            <Text style={styles.avatarText}>MF</Text>
-                        )}
-                    </View>
+            <Pressable style={styles.fill} accessible={false} />
 
-                    <View style={styles.hostText}>
-                        <Text style={styles.hostName}>Maxime Frost</Text>
-                        <Text style={styles.hostStep}>
-                            Étape {index + 1} sur {total}
-                        </Text>
-                    </View>
-                </View>
+            <Pressable
+                onPress={next}
+                accessibilityRole="button"
+                accessibilityLabel={title}
+                style={[
+                    styles.ring,
+                    { top: hole.y, left: hole.x, width: hole.width, height: hole.height },
+                ]}
+            />
 
-                <Text style={styles.title}>{step.title}</Text>
-                <Text style={styles.body}>{step.body}</Text>
+            {bubble({ top: bubbleTop, left: bubbleLeft })}
 
-                <View style={styles.actions}>
-                    <Pressable onPress={stop} hitSlop={10}>
-                        <Text style={styles.skip}>Passer</Text>
-                    </Pressable>
-
-                    <Pressable
-                        onPress={isLast ? stop : next}
-                        style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-                    >
-                        <Text style={styles.ctaText}>
-                            {isLast ? "TERMINER" : "SUIVANT"}
-                        </Text>
-                    </Pressable>
-                </View>
+            <View style={[styles.maxime, { top: maximeTop, left: maximeLeft }]}>
+                <Maxime
+                    height={height}
+                    angle={(armAngle * 180) / Math.PI}
+                    flipped={flipped}
+                />
             </View>
+
+            <TourArrow from={hand} to={tip} />
         </View>
     );
 }
@@ -160,21 +247,20 @@ const styles = StyleSheet.create({
         zIndex: 999,
     },
 
-    dim: { position: "absolute", backgroundColor: "rgba(10, 26, 43, 0.78)" },
+    dim: { position: "absolute", backgroundColor: DIM },
     ring: {
         position: "absolute",
-        borderRadius: 18,
-        borderWidth: 2,
+        borderRadius: HOLE_RADIUS,
+        borderWidth: 3,
         borderColor: Colors.snow,
     },
+    maxime: { position: "absolute", pointerEvents: "none" },
 
     bubble: {
         position: "absolute",
-        left: 20,
-        right: 20,
         backgroundColor: Colors.surface,
         borderRadius: 20,
-        padding: 20,
+        padding: 18,
         gap: 8,
         shadowColor: "#0A1A2B",
         shadowOpacity: 0.3,
@@ -182,43 +268,41 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 10 },
         elevation: 8,
     },
-
-    host: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 },
-    avatar: {
-        width: 42,
-        height: 42,
-        borderRadius: 21,
-        backgroundColor: Colors.ice,
+    bubbleTop: {
+        flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "space-between",
+    },
+    eyebrow: {
+        color: Colors.muted,
+        fontSize: 11,
+        fontWeight: "700",
+        letterSpacing: 3,
+    },
+    title: { color: Colors.navyAccent, fontSize: 19, fontWeight: "700" },
+    body: { color: Colors.mutedDark, fontSize: 14, lineHeight: 21 },
+
+    progress: {
+        height: 4,
+        borderRadius: 2,
+        marginTop: 4,
+        backgroundColor: Colors.borderLight,
         overflow: "hidden",
     },
-    avatarImage: { width: "100%", height: "100%" },
-    avatarText: { color: Colors.navyAccent, fontSize: 14, fontWeight: "700" },
-    hostText: { flex: 1 },
-    hostName: { color: Colors.navyAccent, fontSize: 14, fontWeight: "700" },
-    hostStep: { color: Colors.mutedSoft, fontSize: 12, marginTop: 1 },
-
-    title: {
-        color: Colors.navyAccent,
-        fontSize: 20,
-        fontWeight: "300",
-        fontStyle: "italic",
-    },
-    body: { color: Colors.mutedDark, fontSize: 14, lineHeight: 21 },
+    progressFill: { height: 4, borderRadius: 2, backgroundColor: Colors.navyAccent },
 
     actions: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        marginTop: 10,
+        marginTop: 4,
     },
-    skip: { color: Colors.muted, fontSize: 14, fontWeight: "600" },
+    link: { color: Colors.muted, fontSize: 14, fontWeight: "600" },
     cta: {
         backgroundColor: Colors.navyAccent,
         borderRadius: 14,
-        paddingVertical: 13,
-        paddingHorizontal: 26,
+        paddingVertical: 12,
+        paddingHorizontal: 24,
     },
     ctaText: {
         color: Colors.snow,

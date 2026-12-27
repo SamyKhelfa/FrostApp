@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   FlatList,
   Pressable,
@@ -39,6 +40,7 @@ const FLOATING_TAB_BAR_CONTENT_PAD = 96;
 
 export default function CoursesScreen() {
   const insets = useSafeAreaInsets();
+  const list = useRef<FlatList<ILesson>>(null);
   const bottomPad = FLOATING_TAB_BAR_CONTENT_PAD + Math.max(insets.bottom, 14);
 
   const { data, isLoading, error } = useGetLessonQuery();
@@ -63,18 +65,28 @@ export default function CoursesScreen() {
 
   return (
     <Screen style={styles.screen}>
-      <TourTarget id="course-list" style={{ flex: 1 }}>
       <FlatList
+        ref={list}
         data={data?.data ?? []}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={[styles.list, { paddingBottom: bottomPad }]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        renderItem={({ item }) => <LessonItem lesson={item} />}
+        renderItem={({ item, index }) =>
+          index === 0 ? (
+            <TourTarget
+              id="course-card"
+              onReveal={() => list.current?.scrollToOffset({ offset: 0, animated: false })}
+            >
+              <LessonItem lesson={item} />
+            </TourTarget>
+          ) : (
+            <LessonItem lesson={item} />
+          )
+        }
         ListEmptyComponent={
           <Text style={styles.stateText}>Aucun cours disponible.</Text>
         }
       />
-      </TourTarget>
     </Screen>
   );
 }

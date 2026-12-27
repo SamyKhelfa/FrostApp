@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { ScrollView, StyleSheet, Text, Alert } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +19,7 @@ const FLOATING_TAB_BAR_CONTENT_PAD = 96;
 export default function Profile() {
     const insets = useSafeAreaInsets();
     const { user, logout } = useAuth();
+    const scroller = useRef<ScrollView>(null);
     const bottomPad = FLOATING_TAB_BAR_CONTENT_PAD + Math.max(insets.bottom, 14);
 
     const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
@@ -90,8 +92,8 @@ export default function Profile() {
     };
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
-            <TourTarget id="profile-avatar">
+        <ScrollView ref={scroller} style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
+            <TourTarget id="profile-avatar" onReveal={() => scroller.current?.scrollTo({ y: 0, animated: false })}>
             <ProfileAvatar
                 uri={user?.avatar ?? null}
                 name={user?.name}

@@ -184,6 +184,7 @@ export default function CommunitiesScreen() {
           <Text style={styles.title}>Messages</Text>
         </View>
 
+        <TourTarget id="community-new">
         <Pressable
           style={({ pressed }) => [styles.newButton, pressed && styles.rowPressed]}
           onPress={() => router.push("/community/new")}
@@ -191,9 +192,9 @@ export default function CommunitiesScreen() {
         >
           <Text style={styles.newButtonIcon}>+</Text>
         </Pressable>
+        </TourTarget>
       </View>
 
-      <TourTarget id="community-list" style={{ flex: 1 }}>
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id.toString()}
@@ -205,7 +206,8 @@ export default function CommunitiesScreen() {
         renderSectionHeader={({ section }) => (
           <Text style={styles.sectionTitle}>{section.title}</Text>
         )}
-        renderItem={({ item }) => (
+        renderItem={({ item, index, section }) => {
+          const row = (
           <CommunityRow
             community={item}
             joining={isJoining && originalArgs === item.id}
@@ -217,14 +219,22 @@ export default function CommunitiesScreen() {
               })
             }
           />
-        )}
+          );
+
+          const isFirst = index === 0 && section === sections[0];
+
+          return isFirst ? (
+            <TourTarget id="community-card">{row}</TourTarget>
+          ) : (
+            row
+          );
+        }}
         ListEmptyComponent={
           <Text style={styles.emptyText}>
             Aucune communauté pour l&apos;instant. Crée la première.
           </Text>
         }
       />
-      </TourTarget>
     </View>
   );
 }

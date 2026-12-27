@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { TourTarget } from "@/components/tour/TourTarget";
 import { Colors } from "@/constants/colors";
 
 const ESTIMATED_PILL_HEIGHT = 58;
@@ -263,8 +264,9 @@ export function FloatingTabBar({
                 });
 
                 return (
-                  <View
+                  <TourTarget
                     key={route.key}
+                    id={`tab-${route.name}`}
                     onLayout={measure(index)}
                     style={styles.item}
                     accessibilityRole="tab"
@@ -272,7 +274,7 @@ export function FloatingTabBar({
                     accessibilityLabel={label}
                   >
                     {icon}
-                  </View>
+                  </TourTarget>
                 );
               })}
             </View>

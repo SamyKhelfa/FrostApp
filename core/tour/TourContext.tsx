@@ -25,6 +25,7 @@ type TourValue = {
     rect: TargetRect | null;
     start: () => void;
     next: () => void;
+    previous: () => void;
     stop: () => void;
     registerTarget: (id: string, rect: TargetRect) => void;
     forgetTarget: (id: string) => void;
@@ -84,6 +85,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
         });
     }, []);
 
+    const previous = useCallback(() => {
+        setIndex((current) => Math.max(current - 1, 0));
+    }, []);
+
     const step = isRunning ? (TOUR_STEPS[index] ?? null) : null;
 
     const value = useMemo<TourValue>(
@@ -92,14 +97,15 @@ export function TourProvider({ children }: { children: ReactNode }) {
             index,
             step,
             total: TOUR_STEPS.length,
-            rect: step ? (rects[step.target] ?? null) : null,
+            rect: step?.target ? (rects[step.target] ?? null) : null,
             start,
             next,
+            previous,
             stop,
             registerTarget,
             forgetTarget,
         }),
-        [isRunning, index, step, rects, start, next, stop, registerTarget, forgetTarget]
+        [isRunning, index, step, rects, start, next, previous, stop, registerTarget, forgetTarget]
     );
 
     return <TourContext.Provider value={value}>{children}</TourContext.Provider>;

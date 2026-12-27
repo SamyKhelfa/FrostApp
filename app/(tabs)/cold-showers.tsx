@@ -129,7 +129,7 @@ function AssiduityGrid({ grid }: { grid: GridDay[][] }) {
   }, [grid]);
 
   return (
-    <View style={styles.panel}>
+    <View style={[styles.panel, styles.panelInSlot]}>
       <Text style={styles.panelTitle}>Assiduité</Text>
       <Text style={styles.panelHint}>Les six derniers mois.</Text>
 
@@ -304,6 +304,11 @@ export default function ColdShowers() {
   const [anchor, setAnchor] = useState(() => todayKey().slice(0, 7));
   const [selected, setSelected] = useState<string | null>(null);
   const sheetY = useSharedValue(0);
+  const scroller = useRef<ScrollView>(null);
+
+  const reveal = (y: number) =>
+    scroller.current?.scrollTo({ y: Math.max(y - 120, 0), animated: false });
+
   const [feeling, setFeeling] = useState(3);
   const [notes, setNotes] = useState("");
 
@@ -458,6 +463,7 @@ export default function ColdShowers() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
+        ref={scroller}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: FLOATING_TAB_BAR_PAD + Math.max(insets.bottom, 14) },
@@ -472,15 +478,21 @@ export default function ColdShowers() {
         </View>
 
         {!stats?.loggedToday && (
+          <TourTarget id="shower-log" onReveal={reveal} style={styles.slot}>
           <Pressable
             style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
             onPress={() => openDay(todayKey())}
           >
             <Text style={styles.ctaText}>VALIDER MA DOUCHE DU JOUR</Text>
           </Pressable>
+          </TourTarget>
         )}
 
-        <View style={styles.calendarCard}>
+        <TourTarget
+          id={stats?.loggedToday ? "shower-log" : "shower-calendar"}
+          onReveal={reveal}
+          style={styles.calendarCard}
+        >
           <Calendar
             current={`${anchor}-01`}
             markingType="custom"
@@ -502,13 +514,13 @@ export default function ColdShowers() {
               textSectionTitleColor: Colors.mutedSoft,
             }}
           />
-        </View>
+        </TourTarget>
 
         <Text style={styles.hint}>
           Touche un jour pour enregistrer ta douche et ton ressenti.
         </Text>
 
-        <TourTarget id="assiduity-grid">
+        <TourTarget id="assiduity-grid" onReveal={reveal} style={styles.slot}>
         <AssiduityGrid grid={grid} />
         </TourTarget>
 
@@ -644,8 +656,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
+  slot: { marginTop: 18 },
   cta: {
-    marginTop: 18,
     paddingVertical: 16,
     borderRadius: 12,
     backgroundColor: Colors.navyAccent,
@@ -679,6 +691,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     gap: 4,
   },
+  panelInSlot: { marginTop: 0 },
   panelTitle: {
     color: Colors.navyAccent,
     fontSize: 15,

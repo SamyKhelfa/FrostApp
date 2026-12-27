@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import {
   Dimensions,
-  Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -13,15 +12,12 @@ import {
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { MaximeHead } from "@/components/tour/Maxime";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/colors";
 import { useAuth } from "@/core/context/AuthContext";
 import { markOnboardingSeen } from "@/core/onboarding/seen";
 import { useTour } from "@/core/tour/TourContext";
-
-// Depose une photo de Maxime ici et decommente la ligne pour l afficher.
-// const MAXIME = require("@/assets/images/maxime.png");
-const MAXIME: number | null = null;
 
 type Slide = {
   icon: "snowflake" | "book.fill" | "bubble.left.and.bubble.right.fill";
@@ -107,11 +103,7 @@ export default function Onboarding() {
       <View style={styles.topBar}>
         <View style={styles.host}>
           <View style={styles.avatar}>
-            {MAXIME ? (
-              <Image source={MAXIME} style={styles.avatarImage} />
-            ) : (
-              <Text style={styles.avatarText}>MF</Text>
-            )}
+            <MaximeHead size={44} />
           </View>
 
           <View style={styles.hostText}>
@@ -192,8 +184,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  avatarImage: { width: "100%", height: "100%" },
-  avatarText: { color: Colors.navyAccent, fontSize: 15, fontWeight: "700" },
   hostText: { flex: 1 },
   hostName: { color: Colors.navyAccent, fontSize: 15, fontWeight: "700" },
   hostRole: { color: Colors.mutedSoft, fontSize: 12, marginTop: 1 },
