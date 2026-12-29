@@ -79,6 +79,9 @@ const baseQueryWithReauth =
                 !isAuthLogin &&
                 (result?.error?.status === 401 || accountDisabled)
             ) {
+                // Sans jeton, personne n'était connecté : aucune session n'expire.
+                if (!(await storage.getItem("auth-token"))) return result;
+
                 await storage.deleteItem("auth-token");
                 await storage.deleteItem("user");
 
