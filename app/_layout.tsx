@@ -11,6 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
+import { InstallScreen } from "@/components/pwa/InstallScreen";
 import { PageTitle } from "@/components/pwa/PageTitle";
 import { AlertHost } from "@/core/alert";
 import { AuthProvider, useAuth } from "@/core/context/AuthContext";
@@ -95,6 +96,7 @@ export default function RootLayout() {
           </Stack>
           <PageTitle />
           <AuthGate />
+          <InstallScreen />
           <TourOverlay />
           <AlertHost />
           <StatusBar style="auto" />
