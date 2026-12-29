@@ -19,7 +19,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { store } from "@/core/redux";
 import { TourProvider } from "@/core/tour/TourContext";
 import { TourOverlay } from "@/components/tour/TourOverlay";
-import { TourDebugButton } from "@/components/tour/TourDebugButton";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -94,7 +93,6 @@ export default function RootLayout() {
             <Stack.Screen name="notifications" />
           </Stack>
           <AuthGate />
-          <TourDebugButton />
           <TourOverlay />
           <AlertHost />
           <StatusBar style="auto" />

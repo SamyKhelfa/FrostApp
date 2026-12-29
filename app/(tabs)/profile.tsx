@@ -95,11 +95,18 @@ export default function Profile() {
                 onEdit={handleEditAvatar}
             />
             </TourTarget>
-            <ProfileRow
-                icon={<Text style={styles.emojiIcon}>🧭</Text>}
-                label="Revoir la visite guidée"
-                onPress={startTour}
-            />
+            <TourTarget
+                id="profile-replay"
+                style={styles.replay}
+                onReveal={() => scroller.current?.scrollTo({ y: 0, animated: false })}
+            >
+                <ProfileRow
+                    icon={<Text style={styles.emojiIcon}>🧭</Text>}
+                    label="Revoir la visite guidée"
+                    onPress={startTour}
+                    style={styles.replayRow}
+                />
+            </TourTarget>
 
             <ProfileRow
                 icon={<ProfileIcon width={24} height={24} fill={Colors.navy}/> }
@@ -153,5 +160,12 @@ const styles = StyleSheet.create({
     },
     emojiIcon: {
         fontSize: 20,
+    },
+    // La marge est sur la cible pour que le halo épouse la ligne.
+    replay: {
+        marginBottom: 10,
+    },
+    replayRow: {
+        marginBottom: 0,
     },
 });

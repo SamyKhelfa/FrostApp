@@ -1,4 +1,4 @@
-import {Pressable, StyleSheet, Text, View} from "react-native";
+import {Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle} from "react-native";
 import {ReactNode} from "react";
 
 import { Colors } from "@/constants/colors";
@@ -10,9 +10,10 @@ type Props = {
     label: string
     onPress: () => void
     variant?: Variant
+    style?: StyleProp<ViewStyle>
 }
 
-export function ProfileRow({icon, label, onPress, variant = "default"}: Props) {
+export function ProfileRow({icon, label, onPress, variant = "default", style}: Props) {
     const isPrimary = variant === "primary";
     const isDanger = variant === "danger";
     const isSolid = isPrimary || isDanger;
@@ -25,6 +26,7 @@ export function ProfileRow({icon, label, onPress, variant = "default"}: Props) {
                 isPrimary && styles.rowPrimary,
                 isDanger && styles.rowDanger,
                 pressed && styles.rowPressed,
+                style,
             ]}
         >
             <View style={styles.iconWrap}>{icon}</View>

@@ -107,7 +107,14 @@ export const TOUR_STEPS: TourStep[] = [
         screen: "PROFIL",
         target: "profile-avatar",
         title: "Montre-nous ta tête de Givré",
-        body: "Ajoute ta photo ici. Tes infos et ton abonnement sont juste en dessous, et tu peux y relancer cette visite.",
+        body: "Ajoute ta photo ici. Tes infos et ton abonnement sont juste en dessous.",
+    },
+    {
+        route: PROFILE,
+        screen: "PROFIL",
+        target: "profile-replay",
+        title: "Envie de revoir la visite ?",
+        body: "Appuie sur «\u00a0Revoir la visite guidée\u00a0» quand tu veux. Je referai le tour avec toi.",
     },
     {
         route: HOME,
