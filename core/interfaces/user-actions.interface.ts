@@ -9,6 +9,10 @@ export interface IChangePasswordPayload {
     newPassword: string;
 }
 
+export interface IDeleteMePayload {
+    password: string;
+}
+
 export interface IChangePasswordResponse {
     success: boolean;
 }

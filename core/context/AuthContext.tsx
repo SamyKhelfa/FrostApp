@@ -10,7 +10,8 @@ import {
     useState,
 } from "react";
 import {useLoginMutation, useRegisterMutation, useMeQuery} from "@/core/api";
-import { onSessionExpired } from "@/infra/http";
+import { useDispatch } from "react-redux";
+import { emptySplitApi, onSessionExpired } from "@/infra/http";
 import type {IUser} from "@/core/interfaces";
 
 const TOKEN_KEY = "auth-token";
@@ -54,13 +55,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [meData]);
 
     const router = useRouter();
+    const dispatch = useDispatch();
+
+    // Le compte suivant ne doit rien voir des données du précédent.
+    const clearSession = useCallback(() => {
+        setToken(null);
+        setUser(null);
+        dispatch(emptySplitApi.util.resetApiState());
+    }, [dispatch]);
 
     // Le token a été purgé par baseApi (expiré, ou compte désactivé côté admin) :
     // on vide le state pour que AuthGate renvoie vers /login.
     useEffect(() => {
         return onSessionExpired((reason) => {
-            setToken(null);
-            setUser(null);
+            clearSession();
             router.replace("/login");
 
             if (reason === "disabled") {
@@ -70,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 );
             }
         });
-    }, [router]);
+    }, [router, clearSession]);
 
     const login = useCallback(
         async (email: string, password: string) => {
@@ -108,10 +116,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const logout = useCallback(async () => {
         await storage.deleteItem(TOKEN_KEY);
-        setToken(null);
-        setUser(null);
+        clearSession();
         router.replace("/login");
-    }, [router]);
+    }, [router, clearSession]);
 
     // meData arrive un rendu avant user : la session n'est pas encore restaurée.
     const isRestoring = !!token && !!meData && !user;

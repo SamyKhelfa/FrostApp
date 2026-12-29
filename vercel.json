@@ -1,0 +1,48 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npx expo export -p web --clear",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/lesson/:id",
+      "destination": "/lesson/[id]"
+    },
+    {
+      "source": "/subchapter/:id",
+      "destination": "/subchapter/[id]"
+    },
+    {
+      "source": "/conversation/:id/settings",
+      "destination": "/conversation/[id]/settings"
+    },
+    {
+      "source": "/conversation/:id",
+      "destination": "/conversation/[id]"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/+not-found"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ]
+}

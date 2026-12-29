@@ -30,7 +30,7 @@ const SECTIONS = [
   },
   {
     title: "7. Suppression de compte",
-    body: "Tu peux à tout moment demander la suppression définitive de ton compte depuis la page Profil. Tes données seront alors effacées sous 30 jours.",
+    body: "Tu peux à tout moment supprimer définitivement ton compte depuis la page Profil. Tes données et tes messages sont alors effacés.",
   },
 ];
 

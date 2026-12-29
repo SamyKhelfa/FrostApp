@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {ProfileRow} from "@/components/profile/ProfileRow";
@@ -9,6 +9,7 @@ import LogoutIcon from "@/assets/images/logout.svg"
 import ProfileIcon from "@/assets/images/profile.svg"
 import PasswordIcon from "@/assets/images/password.svg"
 import { Colors } from "@/constants/colors";
+import { SUBSCRIPTION_OPEN } from "@/constants/features";
 import { Alert } from "@/core/alert";
 import { toAvatarForm } from "@/core/avatar";
 import { useAuth } from "@/core/context/AuthContext";
@@ -129,11 +130,13 @@ export default function Profile() {
                 onPress={() => router.push("/change-password")}
             />
 
-            <ProfileRow
-                icon={<Text style={styles.emojiIcon}>💳</Text>}
-                label="Abonnement"
-                onPress={() => router.push("/subscription")}
-            />
+            {SUBSCRIPTION_OPEN && (
+                <ProfileRow
+                    icon={<Text style={styles.emojiIcon}>💳</Text>}
+                    label="Abonnement"
+                    onPress={() => router.push("/subscription")}
+                />
+            )}
 
             <ProfileRow
                 icon={<Text style={styles.emojiIcon}>📄</Text>}
@@ -154,6 +157,13 @@ export default function Profile() {
                 variant="danger"
             />
 
+            <Pressable
+                role="button"
+                onPress={() => router.push("/delete-account")}
+                style={styles.deleteAccount}
+            >
+                <Text style={styles.deleteAccountText}>Supprimer mon compte</Text>
+            </Pressable>
         </ScrollView>
     );
 }
@@ -166,6 +176,16 @@ const styles = StyleSheet.create({
     content: {
         padding: 24,
         paddingTop: 60,
+    },
+    deleteAccount: {
+        alignSelf: "center",
+        marginTop: 6,
+        padding: 12,
+    },
+    deleteAccountText: {
+        color: Colors.mutedDark,
+        fontSize: 13,
+        textDecorationLine: "underline",
     },
     emojiIcon: {
         fontSize: 20,

@@ -107,7 +107,7 @@ export const TOUR_STEPS: TourStep[] = [
         screen: "PROFIL",
         target: "profile-avatar",
         title: "Montre-nous ta tête de Givré",
-        body: "Ajoute ta photo ici. Tes infos et ton abonnement sont juste en dessous.",
+        body: "Ajoute ta photo ici. Tes infos et tes réglages sont juste en dessous.",
     },
     {
         route: PROFILE,

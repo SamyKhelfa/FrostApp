@@ -13,6 +13,7 @@ import "react-native-reanimated";
 
 import { InstallScreen } from "@/components/pwa/InstallScreen";
 import { PageTitle } from "@/components/pwa/PageTitle";
+import { SUBSCRIPTION_OPEN } from "@/constants/features";
 import { AlertHost } from "@/core/alert";
 import { AuthProvider, useAuth } from "@/core/context/AuthContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -82,7 +83,10 @@ export default function RootLayout() {
             <Stack.Screen name="forgot-password" />
             <Stack.Screen name="edit-profile" />
             <Stack.Screen name="change-password" />
-            <Stack.Screen name="subscription" />
+            <Stack.Screen name="delete-account" />
+            <Stack.Protected guard={SUBSCRIPTION_OPEN}>
+              <Stack.Screen name="subscription" />
+            </Stack.Protected>
             <Stack.Screen name="terms" />
             <Stack.Screen name="privacy" />
             <Stack.Screen name="reset-password" />

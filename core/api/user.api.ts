@@ -2,6 +2,7 @@ import {emptySplitApi} from "@/infra/http";
 import type {
     IChangePasswordPayload,
     IChangePasswordResponse,
+    IDeleteMePayload,
     IUpdateMePayload,
     IUser
 } from "@/core/interfaces";
@@ -30,6 +31,13 @@ export const userApi = emptySplitApi.injectEndpoints({
                 body
             }),
         }),
+        deleteMe: builder.mutation<void, IDeleteMePayload>({
+            query: (body) => ({
+                url: "/users/me",
+                method: "DELETE",
+                body,
+            }),
+        }),
         uploadAvatar: builder.mutation<IUser, FormData>({
             query: (formData) => ({
                 url: "/users/me/avatar",
@@ -46,5 +54,6 @@ export const {
     useGetMeQuery,
     useUpdateMeMutation,
     useChangePasswordMutation,
+    useDeleteMeMutation,
     useUploadAvatarMutation,
 } = userApi;
