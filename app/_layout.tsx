@@ -11,6 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
+import { PageTitle } from "@/components/pwa/PageTitle";
 import { AlertHost } from "@/core/alert";
 import { AuthProvider, useAuth } from "@/core/context/AuthContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -92,6 +93,7 @@ export default function RootLayout() {
             <Stack.Screen name="community/new" />
             <Stack.Screen name="notifications" />
           </Stack>
+          <PageTitle />
           <AuthGate />
           <TourOverlay />
           <AlertHost />

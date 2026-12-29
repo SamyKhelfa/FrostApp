@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {ProfileRow} from "@/components/profile/ProfileRow";
 import {ProfileAvatar} from "@/components/profile/ProfileAvatar";
+import { InstallRow } from "@/components/pwa/InstallRow";
 import LogoutIcon from "@/assets/images/logout.svg"
 import ProfileIcon from "@/assets/images/profile.svg"
 import PasswordIcon from "@/assets/images/password.svg"
@@ -107,6 +108,8 @@ export default function Profile() {
                     style={styles.replayRow}
                 />
             </TourTarget>
+
+            <InstallRow />
 
             <ProfileRow
                 icon={<ProfileIcon width={24} height={24} fill={Colors.navy}/> }
