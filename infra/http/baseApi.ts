@@ -1,10 +1,16 @@
 import * as storage from "@/core/storage";
 import Constants from "expo-constants";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { Platform } from "react-native";
 
 const API_PORT = 3000;
 
 function resolveDevUrl(): string {
+    // Un téléphone ouvre la page avec l'adresse du Mac : le backend est au même endroit.
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+        return `http://${window.location.hostname}:${API_PORT}`;
+    }
+
     const hostUri =
         Constants.expoConfig?.hostUri ??
         (Constants.expoGoConfig as { debuggerHost?: string } | undefined)
