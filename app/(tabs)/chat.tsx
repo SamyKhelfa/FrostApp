@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   SectionList,
   StyleSheet,
@@ -12,6 +11,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/colors";
+import { Alert } from "@/core/alert";
 import {
   useGetCommunitiesQuery,
   useJoinCommunityMutation,

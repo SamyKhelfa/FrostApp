@@ -11,6 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
+import { AlertHost } from "@/core/alert";
 import { AuthProvider, useAuth } from "@/core/context/AuthContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Provider } from "react-redux";
@@ -95,6 +96,7 @@ export default function RootLayout() {
           <AuthGate />
           <TourDebugButton />
           <TourOverlay />
+          <AlertHost />
           <StatusBar style="auto" />
         </ThemeProvider>
         </TourProvider>

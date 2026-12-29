@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ScrollView, StyleSheet, Text, Alert } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {ProfileRow} from "@/components/profile/ProfileRow";
@@ -8,6 +8,8 @@ import LogoutIcon from "@/assets/images/logout.svg"
 import ProfileIcon from "@/assets/images/profile.svg"
 import PasswordIcon from "@/assets/images/password.svg"
 import { Colors } from "@/constants/colors";
+import { Alert } from "@/core/alert";
+import { toAvatarForm } from "@/core/avatar";
 import { useAuth } from "@/core/context/AuthContext";
 import * as ImagePicker from "expo-image-picker"
 import {useUploadAvatarMutation} from "@/core/api";
@@ -75,14 +77,7 @@ export default function Profile() {
 
     const uploadFile = async (asset: ImagePicker.ImagePickerAsset) => {
         try {
-            const formData = new FormData();
-            formData.append("file", {
-                uri: asset.uri,
-                name: "avatar.jpg",
-                type: "image/jpeg",
-            } as any);
-
-            await uploadAvatar(formData).unwrap();
+            await uploadAvatar(await toAvatarForm(asset)).unwrap();
         } catch (e: any) {
             Alert.alert(
                 "Erreur",

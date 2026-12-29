@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -46,6 +45,7 @@ import {
 } from "@/core/utils/showerHistory";
 import type { IColdShowerEntry } from "@/core/interfaces";
 import { Colors } from "@/constants/colors";
+import { Alert } from "@/core/alert";
 import {
   useGetColdShowersQuery,
   useGetColdShowerStatsQuery,

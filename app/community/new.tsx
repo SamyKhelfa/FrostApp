@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -14,6 +13,7 @@ import { useRouter } from "expo-router";
 
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Colors } from "@/constants/colors";
+import { Alert } from "@/core/alert";
 import { useCreateCommunityMutation } from "@/core/api";
 import type { JoinPolicy } from "@/core/interfaces";
 

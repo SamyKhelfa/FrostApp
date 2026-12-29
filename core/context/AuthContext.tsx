@@ -1,6 +1,6 @@
 import * as storage from "@/core/storage";
 import { useRouter } from "expo-router";
-import { Alert } from "react-native";
+import { Alert } from "@/core/alert";
 import {
     createContext,
     ReactNode,
@@ -113,11 +113,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         router.replace("/login");
     }, [router]);
 
+    // meData arrive un rendu avant user : la session n'est pas encore restaurée.
+    const isRestoring = !!token && !!meData && !user;
+
     const value = useMemo<AuthContextValue>(
         () => ({
             user,
             isAuthenticated: !!user,
-            isLogging: isLoggingIn || isRegistering || isMeLoading,
+            isLogging:
+                isLoggingIn || isRegistering || isMeLoading || isRestoring,
             isInitializing,
             login,
             register,
@@ -128,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             isLoggingIn,
             isRegistering,
             isMeLoading,
+            isRestoring,
             isInitializing,
             login,
             register,

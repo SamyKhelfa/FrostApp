@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Modal,
   Pressable,
   SafeAreaView,
@@ -14,6 +13,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { Colors } from "@/constants/colors";
+import { Alert } from "@/core/alert";
 import {
   useCompleteModuleMutation,
   useGetLessonByIdQuery,
