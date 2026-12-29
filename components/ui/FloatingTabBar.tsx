@@ -267,6 +267,7 @@ export function FloatingTabBar({
                   <TourTarget
                     key={route.key}
                     id={`tab-${route.name}`}
+                    radius={999}
                     onLayout={measure(index)}
                     style={styles.item}
                     accessibilityRole="tab"

@@ -18,11 +18,10 @@ import { useTour, type TargetRect } from "@/core/tour/TourContext";
 
 const DIM = "rgba(10, 26, 43, 0.78)";
 const HOLE_PADDING = 6;
-const HOLE_RADIUS = 20;
 const MARGIN = 16;
 const BUBBLE_MAX_WIDTH = 420;
 const MAXIME_HEIGHT = 150;
-const MAXIME_MIN_HEIGHT = 96;
+const MAXIME_MIN_HEIGHT = 72;
 const MAXIME_WELCOME_HEIGHT = 230;
 const ARROW_ROOM = 34;
 
@@ -32,8 +31,7 @@ const TARGET_TIMEOUT = 2000;
 const clamp = (value: number, min: number, max: number) =>
     Math.max(min, Math.min(value, Math.max(min, max)));
 
-function roundedRect({ x, y, width, height }: TargetRect) {
-    const r = Math.min(HOLE_RADIUS, width / 2, height / 2);
+function roundedRect({ x, y, width, height, radius: r }: TargetRect) {
     const corner = (dx: number, dy: number) => `a${r} ${r} 0 0 1 ${dx} ${dy}`;
 
     return [
@@ -151,11 +149,21 @@ export function TourOverlay() {
 
     const holeX = Math.max(rect.x - HOLE_PADDING, 0);
     const holeY = Math.max(rect.y - HOLE_PADDING, 0);
+    const holeWidth = Math.min(rect.width + HOLE_PADDING * 2, screenWidth - holeX);
+
+    // Une cible haute garde sa taille tant que la bulle et Maxime tiennent dessous.
+    const freeHeight = bottom - holeY - bubbleHeight - MAXIME_MIN_HEIGHT - ARROW_ROOM;
+    const holeHeight = Math.min(
+        rect.height + HOLE_PADDING * 2,
+        Math.max(freeHeight, screenHeight * 0.34)
+    );
+
     const hole = {
         x: holeX,
         y: holeY,
-        width: Math.min(rect.width + HOLE_PADDING * 2, screenWidth - holeX),
-        height: Math.min(rect.height + HOLE_PADDING * 2, screenHeight * 0.34),
+        width: holeWidth,
+        height: holeHeight,
+        radius: Math.min(rect.radius + HOLE_PADDING, holeWidth / 2, holeHeight / 2),
     };
     const holeBottom = hole.y + hole.height;
     const targetX = hole.x + hole.width / 2;
@@ -217,7 +225,13 @@ export function TourOverlay() {
                 accessibilityLabel={title}
                 style={[
                     styles.ring,
-                    { top: hole.y, left: hole.x, width: hole.width, height: hole.height },
+                    {
+                        top: hole.y,
+                        left: hole.x,
+                        width: hole.width,
+                        height: hole.height,
+                        borderRadius: hole.radius,
+                    },
                 ]}
             />
 
@@ -250,7 +264,6 @@ const styles = StyleSheet.create({
     dim: { position: "absolute", backgroundColor: DIM },
     ring: {
         position: "absolute",
-        borderRadius: HOLE_RADIUS,
         borderWidth: 3,
         borderColor: Colors.snow,
     },

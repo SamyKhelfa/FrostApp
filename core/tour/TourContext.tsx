@@ -15,6 +15,7 @@ export type TargetRect = {
     y: number;
     width: number;
     height: number;
+    radius: number;
 };
 
 type TourValue = {

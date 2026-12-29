@@ -89,7 +89,12 @@ export default function Profile() {
 
     return (
         <ScrollView ref={scroller} style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
-            <TourTarget id="profile-avatar" onReveal={() => scroller.current?.scrollTo({ y: 0, animated: false })}>
+            <TourTarget
+                id="profile-avatar"
+                radius={999}
+                style={styles.avatar}
+                onReveal={() => scroller.current?.scrollTo({ y: 0, animated: false })}
+            >
             <ProfileAvatar
                 uri={user?.avatar ?? null}
                 name={user?.name}
@@ -98,6 +103,7 @@ export default function Profile() {
             </TourTarget>
             <TourTarget
                 id="profile-replay"
+                radius={14}
                 style={styles.replay}
                 onReveal={() => scroller.current?.scrollTo({ y: 0, animated: false })}
             >
@@ -164,7 +170,12 @@ const styles = StyleSheet.create({
     emojiIcon: {
         fontSize: 20,
     },
-    // La marge est sur la cible pour que le halo épouse la ligne.
+    // Les marges sont sur les cibles pour que le halo épouse leur contenu.
+    avatar: {
+        alignSelf: "center",
+        marginVertical: 12,
+        padding: 8,
+    },
     replay: {
         marginBottom: 10,
     },

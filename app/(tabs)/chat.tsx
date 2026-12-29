@@ -184,7 +184,7 @@ export default function CommunitiesScreen() {
           <Text style={styles.title}>Messages</Text>
         </View>
 
-        <TourTarget id="community-new">
+        <TourTarget id="community-new" radius={19}>
         <Pressable
           style={({ pressed }) => [styles.newButton, pressed && styles.rowPressed]}
           onPress={() => router.push("/community/new")}
@@ -224,9 +224,11 @@ export default function CommunitiesScreen() {
           const isFirst = index === 0 && section === sections[0];
 
           return isFirst ? (
-            <TourTarget id="community-card">{row}</TourTarget>
+            <TourTarget id="community-card" radius={14} style={styles.rowSlot}>
+              {row}
+            </TourTarget>
           ) : (
-            row
+            <View style={styles.rowSlot}>{row}</View>
           );
         }}
         ListEmptyComponent={
@@ -305,8 +307,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 14,
     backgroundColor: Colors.surface,
-    marginBottom: 8,
   },
+  rowSlot: { marginBottom: 8 },
   rowPressed: { opacity: 0.72 },
   avatar: {
     width: 50,

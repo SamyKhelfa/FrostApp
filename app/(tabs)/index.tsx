@@ -94,7 +94,7 @@ export default function HomeScreen() {
             <Text style={styles.title}>{firstName || "Bienvenue"}</Text>
           </View>
 
-          <TourTarget id="home-bell" onReveal={() => reveal(0)}>
+          <TourTarget id="home-bell" radius={20} onReveal={() => reveal(0)}>
           <Pressable
             style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
             onPress={() => router.push("/notifications")}

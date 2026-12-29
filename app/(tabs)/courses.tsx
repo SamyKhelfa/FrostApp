@@ -75,6 +75,7 @@ export default function CoursesScreen() {
           index === 0 ? (
             <TourTarget
               id="course-card"
+              radius={18}
               onReveal={() => list.current?.scrollToOffset({ offset: 0, animated: false })}
             >
               <LessonItem lesson={item} />

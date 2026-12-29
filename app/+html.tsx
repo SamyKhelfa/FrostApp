@@ -11,6 +11,15 @@ window.addEventListener("beforeinstallprompt", function (event) {
 });
 `;
 
+// Safari sur iPhone agrandit la page quand un champ fait moins de 16 px,
+// et elle reste agrandie une fois le clavier fermé.
+const PAGE_STYLE = `
+body { background-color: ${Colors.appBg}; }
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px !important; }
+}
+`;
+
 // Page HTML de la version web. iOS et Android ne l'utilisent pas.
 export default function Root({ children }: PropsWithChildren) {
     return (
@@ -40,7 +49,7 @@ export default function Root({ children }: PropsWithChildren) {
                 />
 
                 <ScrollViewStyleReset />
-                <style>{`body { background-color: ${Colors.appBg}; }`}</style>
+                <style>{PAGE_STYLE}</style>
                 <script
                     dangerouslySetInnerHTML={{ __html: KEEP_INSTALL_PROMPT }}
                 />

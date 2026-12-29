@@ -15,11 +15,14 @@ const MEASURE_INTERVAL = 250;
 type Props = ViewProps & {
     id: string;
 
+    // Arrondi de la cible. Le halo le reprend pour épouser sa forme.
+    radius?: number;
+
     // Fait defiler l ecran jusqu a la cible. Recoit sa position dans son parent.
     onReveal?: (y: number) => void;
 };
 
-export function TourTarget({ id, onReveal, onLayout, children, ...rest }: Props) {
+export function TourTarget({ id, radius = 16, onReveal, onLayout, children, ...rest }: Props) {
     const { step, registerTarget, forgetTarget } = useTour();
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const host = useRef<View>(null);
@@ -36,9 +39,9 @@ export function TourTarget({ id, onReveal, onLayout, children, ...rest }: Props)
         host.current?.measureInWindow((x, y, width, height) => {
             if (!width || !height) return;
 
-            registerTarget(id, { x, y, width, height });
+            registerTarget(id, { x, y, width, height, radius });
         });
-    }, [id, registerTarget]);
+    }, [id, radius, registerTarget]);
 
     useEffect(() => {
         if (!isActive) return;
@@ -58,10 +61,17 @@ export function TourTarget({ id, onReveal, onLayout, children, ...rest }: Props)
     useEffect(() => () => forgetTarget(id), [id, forgetTarget]);
 
     const handleLayout = (event: LayoutChangeEvent) => {
-        layoutY.current = event.nativeEvent.layout.y;
+        const { y } = event.nativeEvent.layout;
+        const hasMoved = y !== layoutY.current;
+
+        layoutY.current = y;
         onLayout?.(event);
 
-        if (isActive) measure();
+        if (!isActive) return;
+
+        // La position peut arriver après le premier défilement.
+        if (hasMoved) reveal.current?.(y);
+        measure();
     };
 
     return (

@@ -46,11 +46,6 @@ export function ProfileAvatar({uri, name = "?", onEdit, size = 120}: Props){
 const styles = StyleSheet.create({
     wrap: {
         position: "relative",
-        alignSelf: "center",
-        marginTop: 20,
-        marginBottom: 20,
-        gap: 8,
-        flex: 1,
     },
     image: {
     },

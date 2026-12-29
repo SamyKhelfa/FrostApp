@@ -307,7 +307,7 @@ export default function ColdShowers() {
   const scroller = useRef<ScrollView>(null);
 
   const reveal = (y: number) =>
-    scroller.current?.scrollTo({ y: Math.max(y - 120, 0), animated: false });
+    scroller.current?.scrollTo({ y: Math.max(y - 16, 0), animated: false });
 
   const [feeling, setFeeling] = useState(3);
   const [notes, setNotes] = useState("");
@@ -478,7 +478,7 @@ export default function ColdShowers() {
         </View>
 
         {!stats?.loggedToday && (
-          <TourTarget id="shower-log" onReveal={reveal} style={styles.slot}>
+          <TourTarget id="shower-log" radius={12} onReveal={reveal} style={styles.slot}>
           <Pressable
             style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
             onPress={() => openDay(todayKey())}
@@ -520,7 +520,7 @@ export default function ColdShowers() {
           Touche un jour pour enregistrer ta douche et ton ressenti.
         </Text>
 
-        <TourTarget id="assiduity-grid" onReveal={reveal} style={styles.slot}>
+        <TourTarget id="assiduity-grid" radius={18} onReveal={reveal} style={styles.slot}>
         <AssiduityGrid grid={grid} />
         </TourTarget>
 
