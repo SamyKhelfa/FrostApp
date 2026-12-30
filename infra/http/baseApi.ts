@@ -3,6 +3,8 @@ import Constants from "expo-constants";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { Platform } from "react-native";
 
+import { whileWaking } from "./serverWake";
+
 const API_PORT = 3000;
 
 function resolveDevUrl(): string {
@@ -37,6 +39,14 @@ function resolveApiUrl(): string {
 
 const apiUrl = resolveApiUrl();
 
+/** Réveille le serveur dès l'ouverture, avant la première vraie requête. */
+export function wakeServer() {
+    whileWaking(
+        () => fetch(`${apiUrl}/health`).then(() => true, () => false),
+        { hasAnswered: (answered) => answered, canRetry: true },
+    );
+}
+
 const ACCOUNT_DISABLED = "ACCOUNT_DISABLED";
 
 type SessionExpiredReason = "unauthorized" | "disabled";
@@ -58,10 +68,16 @@ const baseQueryWithReauth =
             api: Parameters<ReturnType<typeof fetchBaseQuery>>[1],
             extraOptions: Parameters<ReturnType<typeof fetchBaseQuery>>[2],
         ) => {
-            const result = await fetchBaseQuery(baseQueryOptions)(
-                args,
-                api,
-                extraOptions,
+            const method = typeof args === "string" ? "GET" : args.method ?? "GET";
+
+            const result = await whileWaking(
+                () => fetchBaseQuery(baseQueryOptions)(args, api, extraOptions),
+                {
+                    hasAnswered: ({ error }) => error?.status !== "FETCH_ERROR",
+
+                    // Rejouer une écriture pourrait l'enregistrer deux fois.
+                    canRetry: method === "GET" && !api.signal.aborted,
+                },
             );
 
             const isAuthLogin =

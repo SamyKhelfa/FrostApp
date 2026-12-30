@@ -13,6 +13,7 @@ import "react-native-reanimated";
 
 import { InstallScreen } from "@/components/pwa/InstallScreen";
 import { PageTitle } from "@/components/pwa/PageTitle";
+import { ServerWakeNotice } from "@/components/ui/ServerWakeNotice";
 import { SUBSCRIPTION_OPEN } from "@/constants/features";
 import { AlertHost } from "@/core/alert";
 import { AuthProvider, useAuth } from "@/core/context/AuthContext";
@@ -20,6 +21,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Provider } from "react-redux";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { store } from "@/core/redux";
+import { wakeServer } from "@/infra/http";
 import { TourProvider } from "@/core/tour/TourContext";
 import { TourOverlay } from "@/components/tour/TourOverlay";
 
@@ -69,6 +71,8 @@ function AuthGate() {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
+  useEffect(wakeServer, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Provider store={store}>
@@ -100,6 +104,7 @@ export default function RootLayout() {
           </Stack>
           <PageTitle />
           <AuthGate />
+          <ServerWakeNotice />
           <InstallScreen />
           <TourOverlay />
           <AlertHost />
